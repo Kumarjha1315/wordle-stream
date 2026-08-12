@@ -1,0 +1,762 @@
+/* ==========================================================================
+   Wordle Stream - Design System & CSS Stylesheet
+   Features Dark/Light themes, cascading keyframes, 3D flip tiles, dynamic grid layout
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Theme Variables & Base Reset
+   -------------------------------------------------------------------------- */
+:root {
+  /* Fonts */
+  --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-logo: 'Outfit', 'Inter', system-ui, sans-serif;
+
+  /* Status Colors */
+  --color-correct: #10b981;    /* Emerald Green */
+  --color-correct-glow: rgba(16, 185, 129, 0.4);
+  --color-present: #f59e0b;    /* Warm Amber */
+  --color-present-glow: rgba(245, 158, 11, 0.4);
+  --color-absent: #ef4444;     /* Red */
+
+  /* Dark Theme Default Variables */
+  --bg-primary: #0b0f19;
+  --bg-secondary: #161e2e;
+  --header-bg: rgba(15, 23, 42, 0.8);
+  --card-bg: #1e293b;
+  --card-border: rgba(255, 255, 255, 0.08);
+  
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --tile-empty-bg: rgba(30, 41, 59, 0.5);
+  --tile-border: #334155;
+  --tile-filled-border: #64748b;
+  --tile-text: #ffffff;
+
+  --key-bg: #334155;
+  --key-text: #f8fafc;
+  --key-hover: #475569;
+  --key-active: #1e293b;
+
+  --modal-backdrop: rgba(3, 7, 18, 0.75);
+  --shadow-glow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+}
+
+/* Light Theme Overrides */
+[data-theme="light"] {
+  --bg-primary: #f8fafc;
+  --bg-secondary: #f1f5f9;
+  --header-bg: rgba(255, 255, 255, 0.85);
+  --card-bg: #ffffff;
+  --card-border: rgba(0, 0, 0, 0.08);
+  
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+
+  --tile-empty-bg: #ffffff;
+  --tile-border: #cbd5e1;
+  --tile-filled-border: #64748b;
+  --tile-text: #0f172a;
+
+  --key-bg: #e2e8f0;
+  --key-text: #1e293b;
+  --key-hover: #cbd5e1;
+  --key-active: #94a3b8;
+
+  --color-absent: #f87171;
+
+  --modal-backdrop: rgba(15, 23, 42, 0.4);
+  --shadow-glow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* --------------------------------------------------------------------------
+   2. Layout Container
+   -------------------------------------------------------------------------- */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 600px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 16px;
+  background-color: var(--header-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--card-border);
+  z-index: 10;
+}
+
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo-title {
+  font-family: var(--font-logo);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.stream-accent {
+  background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Buttons & Pills */
+.icon-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.icon-btn:hover {
+  color: var(--text-primary);
+  background-color: var(--card-border);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  gap: 12px;
+}
+
+.length-selector {
+  display: flex;
+  background-color: var(--bg-secondary);
+  padding: 3px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--card-border);
+  flex: 1;
+}
+
+.len-pill {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 6px 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.len-pill.active {
+  background-color: var(--card-bg);
+  color: var(--text-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.new-game-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px var(--color-correct-glow);
+  transition: all 0.2s ease;
+}
+
+.new-game-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--color-correct-glow);
+}
+
+.new-game-btn:active {
+  transform: translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   3. Cascading Game Board Stream Viewport
+   -------------------------------------------------------------------------- */
+.game-viewport {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  overflow-y: auto;
+}
+
+.board-container {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 360px;
+  height: 100%;
+  max-height: 420px;
+}
+
+.board-container.len-6 {
+  max-width: 410px;
+}
+
+.board-container.len-7 {
+  max-width: 460px;
+}
+
+/* Row & Tiles */
+.row {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.board-container.len-5 .row { grid-template-columns: repeat(5, 1fr); }
+.board-container.len-6 .row { grid-template-columns: repeat(6, 1fr); }
+.board-container.len-7 .row { grid-template-columns: repeat(7, 1fr); }
+
+/* Cascading Entry Animation for Rows */
+.row.cascade-in {
+  animation: cascadeDrop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes cascadeDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Individual Tile Styling */
+.tile {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 2px solid var(--tile-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--tile-empty-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-logo);
+  font-size: 1.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--tile-text);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  perspective: 1000px;
+}
+
+.tile.filled {
+  border-color: var(--tile-filled-border);
+  animation: popIn 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.9); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* Invalid Word Shake Animation */
+.row.invalid-shake {
+  animation: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-6px); }
+  40%, 60% { transform: translateX(6px); }
+}
+
+/* 3D Tile Flip Animation per Evaluation */
+.tile.flip {
+  animation: flipTile 0.5s ease forwards;
+}
+
+@keyframes flipTile {
+  0% {
+    transform: rotateX(0deg);
+  }
+  50% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+/* State Background Colors */
+.tile.correct {
+  background-color: var(--color-correct) !important;
+  border-color: var(--color-correct) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px var(--color-correct-glow);
+}
+
+.tile.present {
+  background-color: var(--color-present) !important;
+  border-color: var(--color-present) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px var(--color-present-glow);
+}
+
+.tile.absent {
+  background-color: var(--color-absent) !important;
+  border-color: var(--color-absent) !important;
+  color: #ffffff !important;
+}
+
+/* Win Bounce Animation */
+.tile.win-bounce {
+  animation: winBounce 0.5s ease forwards;
+}
+
+@keyframes winBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16px); }
+}
+
+/* --------------------------------------------------------------------------
+   4. On-Screen Virtual Keyboard
+   -------------------------------------------------------------------------- */
+.keyboard-container {
+  padding: 8px 8px 16px 8px;
+  width: 100%;
+}
+
+.keyboard-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.kb-row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+}
+
+.key-btn {
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  font-weight: 700;
+  border: none;
+  padding: 0;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  background-color: var(--key-bg);
+  color: var(--key-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  transition: background-color 0.2s ease, transform 0.08s ease, color 0.2s ease;
+  touch-action: manipulation;
+}
+
+.key-btn:hover {
+  background-color: var(--key-hover);
+}
+
+.key-btn:active {
+  transform: scale(0.94);
+  background-color: var(--key-active);
+}
+
+.key-btn.wide-key {
+  flex: 1.5;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+/* Keyboard Key Evaluated States */
+.key-btn.correct {
+  background-color: var(--color-correct) !important;
+  color: #ffffff !important;
+}
+
+.key-btn.present {
+  background-color: var(--color-present) !important;
+  color: #ffffff !important;
+}
+
+.key-btn.absent {
+  background-color: var(--color-absent) !important;
+  color: #ffffff !important;
+  opacity: 0.6;
+}
+
+/* --------------------------------------------------------------------------
+   5. Toast Notifications & Modals
+   -------------------------------------------------------------------------- */
+.toast-container {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  background-color: var(--card-bg);
+  color: var(--text-primary);
+  padding: 10px 18px;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-glow);
+  border: 1px solid var(--card-border);
+  animation: toastFade 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes toastFade {
+  0% { opacity: 0; transform: translateY(-10px) scale(0.95); }
+  15% { opacity: 1; transform: translateY(0) scale(1); }
+  80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-10px) scale(0.95); }
+}
+
+/* Modal Styling */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: var(--modal-backdrop);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 90;
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+
+.modal-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-glow);
+  animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes modalPop {
+  0% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.modal-header h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+
+}
+
+.close-modal-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.8rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+/* Stats Summary */
+.stats-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.stat-box {
+  background-color: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  padding: 12px 6px;
+  text-align: center;
+}
+
+.stat-number {
+  font-family: var(--font-logo);
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.stat-label {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* Target Word Reveal Box */
+.target-reveal-box {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%);
+  border: 1px solid var(--color-correct);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.status-msg {
+  display: block;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+  color: var(--color-correct);
+}
+
+.target-word-display {
+  font-family: var(--font-logo);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  color: var(--text-primary);
+}
+
+/* Guess Distribution Chart */
+.distribution-section h3, .help-section h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.distribution-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.dist-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.dist-num {
+  width: 14px;
+  color: var(--text-secondary);
+}
+
+.dist-bar-container {
+  flex: 1;
+  background-color: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  height: 22px;
+}
+
+.dist-bar {
+  background-color: var(--color-absent);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-width: 24px;
+  transition: width 0.5s ease-out;
+}
+
+.dist-bar.highlight {
+  background-color: var(--color-correct);
+}
+
+/* Modal Footer & Buttons */
+.stats-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.countdown-box {
+  text-align: left;
+}
+
+.countdown-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.countdown-timer {
+  font-family: var(--font-logo);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.share-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--color-correct);
+  color: #ffffff;
+  border: none;
+  padding: 12px 20px;
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px var(--color-correct-glow);
+  transition: all 0.2s ease;
+}
+
+.share-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px var(--color-correct-glow);
+}
+
+/* Help Modal Specifics */
+.help-body ul {
+  padding-left: 20px;
+  margin: 12px 0 20px 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.help-body li {
+  margin-bottom: 8px;
+}
+
+.help-example {
+  margin-bottom: 14px;
+}
+
+.example-row {
+  display: flex;
+  gap: 6px;
+  width: 180px;
+  margin-bottom: 6px;
+}
+
+.example-row .tile {
+  height: 36px;
+  font-size: 1.1rem;
+}
+
+.help-example p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.help-footer-note {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+  font-size: 0.82rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* Utility Classes */
+.hidden {
+  display: none !important;
+}
+
+/* Responsive adjustments */
+@media (max-height: 670px) {
+  .app-header { height: 48px; }
+  .key-btn { height: 44px; }
+  .tile { font-size: 1.3rem; }
+  .logo-title { font-size: 1.15rem; }
+}
